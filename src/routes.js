@@ -20,10 +20,11 @@ const {
   actualizarServicio,
   eliminarServicio,
   getLlamadasEmergenciaPorVeterinario,
+  pagarLlamada,
 } = require('./controllers');
 
 const router = express.Router();
-
+router.put('/llamadas/:id/pagar', pagarLlamada);
 router.get('/reservas', getReservas);
 router.get('/reservas/veterinario/:id', getReservasPorVeterinario);
 router.get('/reservas/usuario/:id', getReservasPorUsuario);

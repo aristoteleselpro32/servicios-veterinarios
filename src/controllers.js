@@ -325,6 +325,7 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
     .select(`
       id,
       estado,
+      pagado,
       motivo,
       created_at,
       accepted_at,
@@ -360,9 +361,24 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
     motivo: llamada.motivo || "N/D",
     precio: llamada.precio,
     cliente_localizacion: llamada.cliente_localizacion || "N/D",
+    estado: llamada.estado || "pendiente",
+    pagado: llamada.pagado || false,
   }));
 
   res.json(formateadas);
+}
+
+async function pagarLlamada(req, res) {
+  const { id } = req.params;
+
+  const { data, error } = await supabase
+    .from('llamadas')
+    .update({ pagado: true })
+    .eq('id', id)
+    .select();
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: '✅ Llamada pagada correctamente', data });
 }
 
 module.exports = {
@@ -385,4 +401,5 @@ module.exports = {
   actualizarServicio,
   eliminarServicio,
   getLlamadasEmergenciaPorVeterinario,
+  pagarLlamada
 };
