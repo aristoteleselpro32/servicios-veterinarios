@@ -1,5 +1,7 @@
-
 const { supabase } = require('./config');
+
+// ID del usuario de emergencia hardcoded
+const emergencyUserId = '750b4f1d-3912-4802-8df2-e6544ba860fd';
 
 // Obtener todas las reservas (Admin)
 async function getReservas(req, res) {
@@ -32,9 +34,7 @@ async function getReservas(req, res) {
       )
     `)
     .order('fecha', { ascending: true });
-
   if (error) return res.status(500).json({ error: error.message });
-
   const formateadas = data.map((r) => ({
     id: r.id,
     cliente: r.cliente || { nombre: "Sin nombre", id: "", correo: "", telefono: "" },
@@ -45,7 +45,6 @@ async function getReservas(req, res) {
     estado: r.estado,
     created_at: r.created_at,
   }));
-
   res.json(formateadas);
 }
 
@@ -58,21 +57,16 @@ async function getcita(req, res) {
 
 async function eliminarcita(req, res) {
   const id = req.params.id;
-
   const { error } = await supabase.from('citas').delete().eq('id', id);
-
   if (error) return res.status(500).json({ error: error.message });
-
   res.json({ message: '✅ Cita eliminada' });
 }
 
 async function crearcita(req, res) {
   const { nombre, correo, telefono, fecha } = req.body;
-
   const { data, error } = await supabase
     .from('citas')
     .insert([{ nombre, correo, telefono, fecha, estado: 'pendiente' }]);
-
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json({ message: '✅ Reserva creada correctamente', data });
 }
@@ -80,7 +74,6 @@ async function crearcita(req, res) {
 // Obtener reservas de un veterinario
 async function getReservasPorVeterinario(req, res) {
   const { id } = req.params;
-
   const { data, error } = await supabase
     .from('reservas')
     .select(`
@@ -112,9 +105,7 @@ async function getReservasPorVeterinario(req, res) {
     `)
     .eq('veterinario_id', id)
     .order('fecha', { ascending: true });
-
   if (error) return res.status(500).json({ error: error.message });
-
   res.json(data);
 }
 
@@ -143,7 +134,6 @@ async function getReservasPorUsuario(req, res) {
     `)
     .eq('cliente_id', id)
     .order('fecha', { ascending: true });
-
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 }
@@ -151,12 +141,10 @@ async function getReservasPorUsuario(req, res) {
 // Crear una nueva reserva (Usuario)
 async function crearReserva(req, res) {
   const { cliente_id, mascota_id, veterinario_id, servicio_id, fecha } = req.body;
-
   const { data, error } = await supabase
     .from('reservas')
     .insert([{ cliente_id, mascota_id, veterinario_id, servicio_id, fecha, estado: 'pendiente' }])
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json({ message: '✅ Reserva creada correctamente', data });
 }
@@ -165,13 +153,11 @@ async function crearReserva(req, res) {
 async function actualizarReserva(req, res) {
   const { id } = req.params;
   const { estado } = req.body;
-
   const { data, error } = await supabase
     .from('reservas')
     .update({ estado })
     .eq('id', id)
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: '✅ Reserva actualizada', data });
 }
@@ -179,9 +165,7 @@ async function actualizarReserva(req, res) {
 // Eliminar reserva (Admin)
 async function eliminarReserva(req, res) {
   const { id } = req.params;
-
   const { error } = await supabase.from('reservas').delete().eq('id', id);
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: '✅ Reserva eliminada' });
 }
@@ -192,7 +176,6 @@ async function getServicios(req, res) {
     .from('servicios_veterinarios')
     .select('*')
     .order('created_at', { ascending: false });
-
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 }
@@ -220,9 +203,7 @@ async function getSolicitudes(req, res) {
       )
     `)
     .order('created_at', { ascending: false });
-
   if (error) return res.status(500).json({ error: error.message });
-
   const formateadas = data.map((s) => ({
     id: s.id,
     motivo: s.motivo,
@@ -232,14 +213,12 @@ async function getSolicitudes(req, res) {
     usuario_nombre: s.usuario?.nombre || "N/D",
     veterinario_nombre: s.veterinario?.nombre || "N/D",
   }));
-
   res.json(formateadas);
 }
 
 async function getSolicitudesPorUsuario(req, res) {
   const { id } = req.params;
   const { data, error } = await supabase.from('solicitudes').select('*').eq('usuario_id', id);
-
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 }
@@ -250,7 +229,6 @@ async function crearSolicitud(req, res) {
     .from('solicitudes')
     .insert([{ usuario_id, mascota_id, veterinario_id, motivo, estado: 'pendiente' }])
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json({ message: '✅ Solicitud creada', data });
 }
@@ -263,7 +241,6 @@ async function actualizarSolicitud(req, res) {
     .update({ estado })
     .eq('id', id)
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: '✅ Solicitud actualizada', data });
 }
@@ -271,7 +248,6 @@ async function actualizarSolicitud(req, res) {
 async function eliminarSolicitud(req, res) {
   const { id } = req.params;
   const { error } = await supabase.from('solicitudes').delete().eq('id', id);
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: '✅ Solicitud eliminada' });
 }
@@ -279,14 +255,11 @@ async function eliminarSolicitud(req, res) {
 // Crear servicio
 async function crearServicio(req, res) {
   const { nombre, descripcion, precio, duracion_minutos } = req.body;
-
   if (!nombre) return res.status(400).json({ error: "El nombre es obligatorio" });
-
   const { data, error } = await supabase
     .from('servicios_veterinarios')
     .insert([{ nombre, descripcion, precio, duracion_minutos }])
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json({ message: "✅ Servicio creado correctamente", data });
 }
@@ -295,13 +268,11 @@ async function crearServicio(req, res) {
 async function actualizarServicio(req, res) {
   const { id } = req.params;
   const { nombre, descripcion, precio, duracion_minutos } = req.body;
-
   const { data, error } = await supabase
     .from('servicios_veterinarios')
     .update({ nombre, descripcion, precio, duracion_minutos })
     .eq('id', id)
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: "✅ Servicio actualizado", data });
 }
@@ -309,17 +280,61 @@ async function actualizarServicio(req, res) {
 // Eliminar servicio
 async function eliminarServicio(req, res) {
   const { id } = req.params;
-
   const { error } = await supabase.from('servicios_veterinarios').delete().eq('id', id);
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: "🗑 Servicio eliminado" });
 }
 
-// Obtener llamadas de emergencia por veterinario
-async function getLlamadasEmergenciaPorVeterinario(req, res) {
-  const { id } = req.params;
+// Obtener todas las llamadas de emergencia (solo del usuario de emergencia)
+async function getLlamadasEmergencia(req, res) {
+  const { data, error } = await supabase
+    .from('llamadas')
+    .select(`
+      id,
+      estado,
+      pagado,
+      motivo,
+      created_at,
+      accepted_at,
+      ended_at,
+      duracion_minutos,
+      duracion_segundos,
+      duracion_formato,
+      precio,
+      cliente_telefono,
+      cliente_nombre,
+      cliente_localizacion,
+      cliente:caller_id (
+        nombre
+      ),
+      veterinario:vet_id (
+        nombre
+      )
+    `)
+    .eq('caller_id', emergencyUserId)
+    .order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  const formateadas = data.map((llamada) => ({
+    id: llamada.id,
+    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    veterinario_nombre: llamada.veterinario?.nombre || "N/D",
+    duracion_formato: llamada.duracion_formato || "N/D",
+    created_at: llamada.created_at,
+    accepted_at: llamada.accepted_at,
+    ended_at: llamada.ended_at,
+    cliente_telefono: llamada.cliente_telefono || "N/D",
+    motivo: llamada.motivo || "N/D",
+    precio: llamada.precio,
+    cliente_localizacion: llamada.cliente_localizacion || "N/D",
+    estado: llamada.estado || "pendiente",
+    pagado: llamada.pagado || false,
+  }));
+  res.json(formateadas);
+}
 
+// Obtener llamadas normales por veterinario (excluyendo emergencia)
+async function getLlamadasNormalesPorVeterinario(req, res) {
+  const { id } = req.params;
   const { data, error } = await supabase
     .from('llamadas')
     .select(`
@@ -345,10 +360,9 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
       )
     `)
     .eq('vet_id', id)
+    .neq('caller_id', emergencyUserId)
     .order('created_at', { ascending: false });
-
   if (error) return res.status(500).json({ error: error.message });
-
   const formateadas = data.map((llamada) => ({
     id: llamada.id,
     cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
@@ -364,33 +378,128 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
     estado: llamada.estado || "pendiente",
     pagado: llamada.pagado || false,
   }));
-
   res.json(formateadas);
 }
 
+// Obtener llamadas de emergencia por veterinario (solo emergencia)
+async function getLlamadasEmergenciaPorVeterinario(req, res) {
+  const { id } = req.params;
+  const { data, error } = await supabase
+    .from('llamadas')
+    .select(`
+      id,
+      estado,
+      pagado,
+      motivo,
+      created_at,
+      accepted_at,
+      ended_at,
+      duracion_minutos,
+      duracion_segundos,
+      duracion_formato,
+      precio,
+      cliente_telefono,
+      cliente_nombre,
+      cliente_localizacion,
+      cliente:caller_id (
+        nombre
+      ),
+      veterinario:vet_id (
+        nombre
+      )
+    `)
+    .eq('vet_id', id)
+    .eq('caller_id', emergencyUserId)
+    .order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  const formateadas = data.map((llamada) => ({
+    id: llamada.id,
+    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    veterinario_nombre: llamada.veterinario?.nombre || "N/D",
+    duracion_formato: llamada.duracion_formato || "N/D",
+    created_at: llamada.created_at,
+    accepted_at: llamada.accepted_at,
+    ended_at: llamada.ended_at,
+    cliente_telefono: llamada.cliente_telefono || "N/D",
+    motivo: llamada.motivo || "N/D",
+    precio: llamada.precio,
+    cliente_localizacion: llamada.cliente_localizacion || "N/D",
+    estado: llamada.estado || "pendiente",
+    pagado: llamada.pagado || false,
+  }));
+  res.json(formateadas);
+}
+
+// Nueva función para obtener llamadas por usuario (caller_id)
+async function getLlamadasPorUsuario(req, res) {
+  const { id } = req.params; // id es el caller_id
+  const { data, error } = await supabase
+    .from('llamadas')
+    .select(`
+      id,
+      estado,
+      pagado,
+      motivo,
+      created_at,
+      accepted_at,
+      ended_at,
+      duracion_minutos,
+      duracion_segundos,
+      duracion_formato,
+      precio,
+      cliente_telefono,
+      cliente_nombre,
+      cliente_localizacion,
+      cliente:caller_id (
+        nombre
+      ),
+      veterinario:vet_id (
+        nombre
+      )
+    `)
+    .eq('caller_id', id)
+    .order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  const formateadas = data.map((llamada) => ({
+    id: llamada.id,
+    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    veterinario_nombre: llamada.veterinario?.nombre || "N/D",
+    duracion_formato: llamada.duracion_formato || "N/D",
+    created_at: llamada.created_at,
+    accepted_at: llamada.accepted_at,
+    ended_at: llamada.ended_at,
+    cliente_telefono: llamada.cliente_telefono || "N/D",
+    motivo: llamada.motivo || "N/D",
+    precio: llamada.precio,
+    cliente_localizacion: llamada.cliente_localizacion || "N/D",
+    estado: llamada.estado || "pendiente",
+    pagado: llamada.pagado || false,
+  }));
+  res.json(formateadas);
+}
+
+// Pagar llamada (actualiza el campo pagado)
 async function pagarLlamada(req, res) {
   const { id } = req.params;
-
   const { data, error } = await supabase
     .from('llamadas')
     .update({ pagado: true })
     .eq('id', id)
     .select();
-
   if (error) return res.status(500).json({ error: error.message });
   res.json({ message: '✅ Llamada pagada correctamente', data });
 }
 
 module.exports = {
   getReservas,
+  getcita,
+  eliminarcita,
+  crearcita,
   getReservasPorVeterinario,
   getReservasPorUsuario,
   crearReserva,
   actualizarReserva,
   eliminarReserva,
-  getcita,
-  crearcita,
-  eliminarcita,
   getServicios,
   getSolicitudes,
   getSolicitudesPorUsuario,
@@ -400,6 +509,9 @@ module.exports = {
   crearServicio,
   actualizarServicio,
   eliminarServicio,
+  getLlamadasEmergencia,
+  getLlamadasNormalesPorVeterinario,
   getLlamadasEmergenciaPorVeterinario,
+  getLlamadasPorUsuario,
   pagarLlamada
 };

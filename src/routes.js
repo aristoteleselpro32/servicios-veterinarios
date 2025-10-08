@@ -1,4 +1,3 @@
-
 const express = require('express');
 const {
   getReservas,
@@ -19,7 +18,10 @@ const {
   crearServicio,
   actualizarServicio,
   eliminarServicio,
+  getLlamadasEmergencia,
+  getLlamadasNormalesPorVeterinario,
   getLlamadasEmergenciaPorVeterinario,
+  getLlamadasPorUsuario,
   pagarLlamada,
 } = require('./controllers');
 
@@ -46,5 +48,8 @@ router.delete('/servicios/:id', eliminarServicio);
 
 // Nuevo endpoint para llamadas de emergencia
 router.get('/llamadas/emergencias/veterinario/:id', getLlamadasEmergenciaPorVeterinario);
+router.get('/llamadas/emergencias', getLlamadasEmergencia);
+router.get('/llamadas/normales/veterinario/:id', getLlamadasNormalesPorVeterinario);
+router.get('/llamadas/usuario/:id', getLlamadasPorUsuario);
 
 module.exports = router;
