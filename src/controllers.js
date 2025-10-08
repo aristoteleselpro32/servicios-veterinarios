@@ -302,7 +302,7 @@ async function getLlamadasEmergencia(req, res) {
       duracion_formato,
       precio,
       cliente_telefono,
-      cliente_nombre,
+      nombre,
       cliente_localizacion,
       cliente:caller_id (
         nombre
@@ -316,7 +316,7 @@ async function getLlamadasEmergencia(req, res) {
   if (error) return res.status(500).json({ error: error.message });
   const formateadas = data.map((llamada) => ({
     id: llamada.id,
-    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    cliente_nombre: llamada.nombre || "N/D",
     veterinario_nombre: llamada.veterinario?.nombre || "N/D",
     duracion_formato: llamada.duracion_formato || "N/D",
     created_at: llamada.created_at,
@@ -399,7 +399,7 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
       duracion_formato,
       precio,
       cliente_telefono,
-      cliente_nombre,
+      nombre,
       cliente_localizacion,
       cliente:caller_id (
         nombre
@@ -414,7 +414,7 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
   if (error) return res.status(500).json({ error: error.message });
   const formateadas = data.map((llamada) => ({
     id: llamada.id,
-    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    cliente_nombre: llamada.nombre || "N/D",
     veterinario_nombre: llamada.veterinario?.nombre || "N/D",
     duracion_formato: llamada.duracion_formato || "N/D",
     created_at: llamada.created_at,
