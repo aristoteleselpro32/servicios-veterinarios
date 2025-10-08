@@ -382,6 +382,7 @@ async function getLlamadasNormalesPorVeterinario(req, res) {
 }
 
 // Obtener llamadas de emergencia por veterinario (solo emergencia)
+// Obtener llamadas de emergencia por veterinario (solo emergencia)
 async function getLlamadasEmergenciaPorVeterinario(req, res) {
   const { id } = req.params;
   const { data, error } = await supabase
@@ -399,7 +400,7 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
       duracion_formato,
       precio,
       cliente_telefono,
-      cliente_nombre,
+      nombre,
       cliente_localizacion,
       cliente:caller_id (
         nombre
@@ -414,7 +415,7 @@ async function getLlamadasEmergenciaPorVeterinario(req, res) {
   if (error) return res.status(500).json({ error: error.message });
   const formateadas = data.map((llamada) => ({
     id: llamada.id,
-    cliente_nombre: llamada.cliente?.nombre || llamada.cliente_nombre || "N/D",
+    cliente_nombre: llamada.nombre || "N/D", // Prioriza el campo `nombre` de la tabla `llamadas`
     veterinario_nombre: llamada.veterinario?.nombre || "N/D",
     duracion_formato: llamada.duracion_formato || "N/D",
     created_at: llamada.created_at,
