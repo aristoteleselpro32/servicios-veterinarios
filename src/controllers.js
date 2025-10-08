@@ -316,7 +316,7 @@ async function getLlamadasEmergencia(req, res) {
   if (error) return res.status(500).json({ error: error.message });
   const formateadas = data.map((llamada) => ({
     id: llamada.id,
-    cliente_nombre:  llamada.cliente_nombre || "N/D" || llamada.cliente?.nombre ,
+    cliente_nombre:  llamada.cliente_nombre || "N/D" ,
     veterinario_nombre: llamada.veterinario?.nombre || "N/D",
     duracion_formato: llamada.duracion_formato || "N/D",
     created_at: llamada.created_at,
